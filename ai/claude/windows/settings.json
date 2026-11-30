@@ -50,5 +50,6 @@
     }
   },
   "theme": "dark-daltonized",
-  "editorMode": "vim"
+  "editorMode": "vim",
+  "autoCompactEnabled": true
 }
