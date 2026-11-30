@@ -3,6 +3,7 @@ tags
 .DS_Store
 __pycache__/
 *.py[cod]
+*.bak
 
 # ローカル専用のAPI検証資材と認証情報
 temp-test/

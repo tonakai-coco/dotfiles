@@ -5,7 +5,6 @@
     {
       "context": "Chat",
       "bindings": {
-        "ctrl+alt+g": "command:orca-agent-view",
         "enter": "chat:newline",
         "ctrl+enter": "chat:submit"
       }

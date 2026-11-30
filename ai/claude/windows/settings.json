@@ -8,172 +8,15 @@
             "command": "powershell.exe -NoProfile -Command \"Import-Module BurntToast; New-BurntToastNotification -Text 'Claude Code', 'エージェントの作業が停止しました'\""
           }
         ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "pwsh -NoProfile -NonInteractive -Command \"if (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') -PathType Leaf) { & (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') claude }\"",
-            "timeout": 10
-          }
-        ]
       }
     ],
     "SessionStart": [
       {
+        "matcher": "^(startup|resume|clear|compact|fork)$",
         "hooks": [
           {
             "type": "command",
-            "command": "pwsh -NoProfile -NonInteractive -Command \"if (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') -PathType Leaf) { & (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') claude }\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "pwsh -NoProfile -NonInteractive -Command \"if (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') -PathType Leaf) { & (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') claude }\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "StopFailure": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "pwsh -NoProfile -NonInteractive -Command \"if (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') -PathType Leaf) { & (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') claude }\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "SubagentStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "pwsh -NoProfile -NonInteractive -Command \"if (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') -PathType Leaf) { & (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') claude }\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "SubagentStop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "pwsh -NoProfile -NonInteractive -Command \"if (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') -PathType Leaf) { & (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') claude }\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "TeammateIdle": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "pwsh -NoProfile -NonInteractive -Command \"if (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') -PathType Leaf) { & (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') claude }\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "pwsh -NoProfile -NonInteractive -Command \"if (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') -PathType Leaf) { & (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') claude }\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "pwsh -NoProfile -NonInteractive -Command \"if (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') -PathType Leaf) { & (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') claude }\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "PostToolUseFailure": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "pwsh -NoProfile -NonInteractive -Command \"if (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') -PathType Leaf) { & (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') claude }\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "PermissionRequest": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "pwsh -NoProfile -NonInteractive -Command \"if (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') -PathType Leaf) { & (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') claude }\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "PostCompact": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "pwsh -NoProfile -NonInteractive -Command \"if (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') -PathType Leaf) { & (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') claude }\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "Elicitation": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "pwsh -NoProfile -NonInteractive -Command \"if (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') -PathType Leaf) { & (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') claude }\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "ElicitationResult": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "pwsh -NoProfile -NonInteractive -Command \"if (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') -PathType Leaf) { & (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') claude }\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "pwsh -NoProfile -NonInteractive -Command \"if (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') -PathType Leaf) { & (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.orca/agent-hooks/orca-agent-hook.exe') claude }\"",
+            "command": "pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"if (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.claude/hooks/herdr-agent-state.ps1') -PathType Leaf) { & (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.claude/hooks/herdr-agent-state.ps1') session }\"",
             "timeout": 10
           }
         ]
@@ -207,5 +50,6 @@
     }
   },
   "theme": "dark-daltonized",
-  "editorMode": "vim"
+  "editorMode": "vim",
+  "autoCompactEnabled": true
 }
