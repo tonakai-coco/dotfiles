@@ -5,6 +5,9 @@ vim.scriptencoding = "utf-8"
 vim.opt.encoding = "utf-8"
 vim.opt.fileencoding = "utf-8"
 
+-- Disable LazyVim format-on-save. Format manually with <leader>cf.
+vim.g.autoformat = false
+
 vim.wo.number = true
 vim.wo.signcolumn = "yes"
 
