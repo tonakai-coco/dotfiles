@@ -242,3 +242,74 @@ function wc
 {
     $input | Measure-Object -Line -Word -Character
 }
+
+function wtn {
+    $sub = ''
+    $noCd = $false
+    $endOpts = $false
+    $takeVal = $false
+    foreach ($arg in $args) {
+        if ($endOpts) {
+            if (-not $sub) { $sub = [string]$arg }
+            continue
+        }
+        if ($takeVal) {
+            $takeVal = $false
+            continue
+        }
+        $text = [string]$arg
+        if ($text -eq '--') {
+            $endOpts = $true
+        } elseif ($text -eq '--no-cd') {
+            $noCd = $true
+        } elseif ($text -eq '--from') {
+            $takeVal = $true
+        } elseif ($text -like '--from=*') {
+        } elseif ($text -like '-*') {
+        } else {
+            if (-not $sub) { $sub = $text }
+        }
+    }
+    $apps = Get-Command wtn -CommandType Application -EA SilentlyContinue
+    if ($null -eq $apps) {
+        [Console]::Error.WriteLine('wtn not found')
+        return
+    }
+    $exe = @($apps)[0].Source
+    $previousShell = $env:WTN_SHELL
+    $previousEncoding = [Console]::OutputEncoding
+    try {
+        $env:WTN_SHELL = 'pwsh'
+        $utf8 = New-Object System.Text.UTF8Encoding $false
+        [Console]::OutputEncoding = $utf8
+        if ($sub -eq 'new' -or $sub -eq 'cd') {
+            $raw = & $exe @args
+            $rc = $LASTEXITCODE
+            if ($null -eq $rc) { $rc = 0 }
+            $lines = @()
+            if ($null -ne $raw) { $lines = @($raw) }
+            foreach ($line in $lines) { Write-Output $line }
+            if ($rc -ne 0) { return }
+            $nl = [string][char]10
+            $joined = [string]::Join($nl, [string[]]$lines)
+            $dest = $joined.TrimEnd()
+            if ($dest.Contains($nl)) { return }
+            $isDir = $false
+            if ($dest) {
+                $isDir = Test-Path -LiteralPath $dest -PathType Container
+            }
+            if (-not $noCd -and $isDir) {
+                Set-Location -LiteralPath $dest
+            }
+            return
+        }
+        & $exe @args
+    } finally {
+        [Console]::OutputEncoding = $previousEncoding
+        if ($null -eq $previousShell) {
+            Remove-Item Env:\WTN_SHELL -EA SilentlyContinue
+        } else {
+            $env:WTN_SHELL = $previousShell
+        }
+    }
+}
