@@ -81,6 +81,7 @@ git config core.hooksPath .githooks
 |------|------|--------|
 | Neovim | `~/.config/nvim` (Windows: `$LOCALAPPDATA/nvim`) | macOS / Linux / Windows |
 | WezTerm | `~/.config/wezterm` | 全OS |
+| Herdr app | `~/.config/herdr-app` の個人用レイアウト・モッド・メモ（項目ごと） | 全OS |
 | fish | `~/.config/fish` | macOS |
 | tmux | `~/.config/tmux` | macOS / Linux |
 | AeroSpace | `~/.config/aerospace` | macOS |
@@ -114,6 +115,7 @@ dotfiles/
 ├── config/
 │   ├── nvim/         # Neovim 設定
 │   ├── wezterm/      # WezTerm 設定
+│   ├── herdr-app/    # Herdr app の個人用レイアウトとモッド
 │   ├── fish/         # fish shell 設定
 │   ├── tmux/         # tmux 設定
 │   ├── aerospace/    # AeroSpace 設定 (macOS)

@@ -32,7 +32,7 @@
 
 ## 対象ディレクトリ
 
-- 全 OS 共通: `config/wezterm/`
+- 全 OS 共通: `config/wezterm/` `config/herdr-app/`
 - macOS: `config/nvim/` `config/aerospace/` `config/tmux/` `config/fish/` `config/karabiner/`
 - Linux: `config/nvim/` `config/ubuntu_nvim/` `config/tmux/`
 - Windows: `config/powershell/` `config/autohotkey/` `config/nvim/`

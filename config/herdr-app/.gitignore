@@ -1,0 +1,4 @@
+# Herdr が起動のたびに書き直す型定義と補完設定
+mods/*/gpui-kit.d.ts
+mods/*/herdr.d.ts
+mods/*/jsconfig.json
