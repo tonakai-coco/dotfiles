@@ -97,11 +97,18 @@ KARABINER_FILES := numpad.json
 # Herdr writes its own files there (view.json, shared.json, shipped mods, etc.),
 # so only the personal layout, mods and notes are linked
 HERDR_APP_DIR := $(XDG_CONFIG_HOME)/herdr-app
-HERDR_APP_ITEMS := layouts/my-main.json mods/claude-usage mods/sheet-side-plus mods/menu-plus mods/file-view AGENTS.local.md
+HERDR_APP_ITEMS := layouts/my-main.json mods/claude-usage mods/cursor-usage mods/sheet-side-plus mods/menu-plus mods/file-view AGENTS.local.md
 
 # Claude Code (Windows): Linked per-file into ~/.claude
 CLAUDE_DIR := $(HOME)/.claude
 CLAUDE_WINDOWS_FILES := settings.json statusline-command.ps1 keybindings.json
+
+# Cursor usage writer (macOS): script + LaunchAgent for Herdr cursor-usage mod
+CURSOR_HERDR_USAGE_DIR := $(HOME)/.cursor/herdr-usage
+CURSOR_HERDR_USAGE_SCRIPT := write-herdr-usage.sh
+CURSOR_HERDR_USAGE_LABEL := com.tonakai.herdr-cursor-usage
+CURSOR_HERDR_USAGE_PLIST := $(HOME)/Library/LaunchAgents/$(CURSOR_HERDR_USAGE_LABEL).plist
+CURSOR_HERDR_USAGE_UID := $(shell id -u)
 
 # -----------------------------------------------------------------------------
 # Option flags
@@ -138,7 +145,9 @@ COLOR_CYAN := \033[36m
         _ensure-xdg-config _create-link _remove-link \
         _link-fish-files _unlink-fish-files \
         _link-karabiner-files _unlink-karabiner-files \
-        _link-herdr-app-files _unlink-herdr-app-files         _link-claude-windows-files _unlink-claude-windows-files \
+        _link-herdr-app-files _unlink-herdr-app-files \
+        _link-claude-windows-files _unlink-claude-windows-files \
+        _link-cursor-herdr-usage-macos _unlink-cursor-herdr-usage-macos \
         _cleanup-migrated-ai-skill-links
 
 # -----------------------------------------------------------------------------
@@ -301,6 +310,20 @@ endif
 			echo -e "  $(COLOR_RED)[NONE]$(COLOR_RESET) $$target (not found)"; \
 		fi; \
 	done
+ifeq ($(DETECTED_OS),macos)
+	$(ECHO) ""
+	$(ECHO) "$(COLOR_CYAN)[File-level: Cursor Herdr usage (macOS)]$(COLOR_RESET)"
+	$(Q)for target in "$(CURSOR_HERDR_USAGE_DIR)/$(CURSOR_HERDR_USAGE_SCRIPT)" "$(CURSOR_HERDR_USAGE_PLIST)"; do \
+		if [ -L "$$target" ]; then \
+			link_dest=$$(readlink "$$target"); \
+			echo -e "  $(COLOR_GREEN)[LINK]$(COLOR_RESET) $$target -> $$link_dest"; \
+		elif [ -e "$$target" ]; then \
+			echo -e "  $(COLOR_YELLOW)[FILE]$(COLOR_RESET) $$target (regular file)"; \
+		else \
+			echo -e "  $(COLOR_RED)[NONE]$(COLOR_RESET) $$target (not found)"; \
+		fi; \
+	done
+endif
 ifeq ($(DETECTED_OS),windows)
 	$(ECHO) ""
 	$(ECHO) "$(COLOR_CYAN)[File-level: Claude Code]$(COLOR_RESET)"
@@ -360,6 +383,9 @@ link-macos: _ensure-xdg-config
 	$(ECHO) ""
 	$(ECHO) "$(COLOR_CYAN)[File-level: Herdr app]$(COLOR_RESET)"
 	$(Q)$(MAKE) _link-herdr-app-files FORCE=$(FORCE)
+	$(ECHO) ""
+	$(ECHO) "$(COLOR_CYAN)[File-level: Cursor Herdr usage]$(COLOR_RESET)"
+	$(Q)$(MAKE) _link-cursor-herdr-usage-macos FORCE=$(FORCE)
 	$(ECHO) ""
 	$(ECHO) "$(COLOR_GREEN)macOS: Done$(COLOR_RESET)"
 	$(Q)$(MAKE) _cleanup-migrated-ai-skill-links
@@ -439,6 +465,7 @@ unlink-macos:
 	$(Q)$(MAKE) _unlink-fish-files
 	$(Q)$(MAKE) _unlink-karabiner-files
 	$(Q)$(MAKE) _unlink-herdr-app-files
+	$(Q)$(MAKE) _unlink-cursor-herdr-usage-macos
 	$(Q)$(MAKE) _cleanup-migrated-ai-skill-links
 	$(ECHO) "$(COLOR_GREEN)macOS: Unlink complete$(COLOR_RESET)"
 
@@ -476,13 +503,13 @@ _ensure-xdg-config:
 # -----------------------------------------------------------------------------
 # Args: SRC=source path  DEST=link path  FORCE=force flag
 _create-link:
-	@# Check source exists
+	@# One shell so "already linked" exit skips ln (recipe lines are separate shells otherwise)
+ifeq ($(DETECTED_OS),windows)
 	$(Q)if [ ! -e "$(SRC)" ]; then \
 		echo -e "  $(COLOR_YELLOW)[SKIP]$(COLOR_RESET) $(SRC) (source not found)"; \
 		exit 0; \
-	fi
-	@# Check destination state and handle accordingly
-	$(Q)if [ -L "$(DEST)" ]; then \
+	fi; \
+	if [ -L "$(DEST)" ]; then \
 		current=$$(readlink "$(DEST)"); \
 		if [ "$$current" = "$(SRC)" ] || [ "$(DEST)" -ef "$(SRC)" ]; then \
 			echo -e "  $(COLOR_GREEN)[OK]$(COLOR_RESET)   Already linked: $(DEST)"; \
@@ -499,14 +526,35 @@ _create-link:
 			echo -e "         Use FORCE=1 to overwrite"; \
 			exit 1; \
 		fi; \
-	fi
-	@# Create symlink
-ifeq ($(DETECTED_OS),windows)
-	$(Q)$(call win-symlink,$(SRC),$(DEST))
+	fi; \
+	$(call win-symlink,$(SRC),$(DEST)); \
+	echo -e "  $(COLOR_GREEN)[LINK]$(COLOR_RESET) $(DEST) -> $(SRC)"
 else
-	$(Q)ln -s "$(SRC)" "$(DEST)"
+	$(Q)if [ ! -e "$(SRC)" ]; then \
+		echo -e "  $(COLOR_YELLOW)[SKIP]$(COLOR_RESET) $(SRC) (source not found)"; \
+		exit 0; \
+	fi; \
+	if [ -L "$(DEST)" ]; then \
+		current=$$(readlink "$(DEST)"); \
+		if [ "$$current" = "$(SRC)" ] || [ "$(DEST)" -ef "$(SRC)" ]; then \
+			echo -e "  $(COLOR_GREEN)[OK]$(COLOR_RESET)   Already linked: $(DEST)"; \
+			exit 0; \
+		fi; \
+		echo -e "  $(COLOR_YELLOW)[DEL]$(COLOR_RESET)  Removing stale link: $(DEST)"; \
+		rm "$(DEST)"; \
+	elif [ -e "$(DEST)" ]; then \
+		if [ "$(FORCE)" = "1" ]; then \
+			echo -e "  $(COLOR_RED)[FORCE]$(COLOR_RESET) Force removing: $(DEST)"; \
+			rm -rf "$(DEST)"; \
+		else \
+			echo -e "  $(COLOR_RED)[ERROR]$(COLOR_RESET) $(DEST) is a regular file/directory"; \
+			echo -e "         Use FORCE=1 to overwrite"; \
+			exit 1; \
+		fi; \
+	fi; \
+	ln -s "$(SRC)" "$(DEST)"; \
+	echo -e "  $(COLOR_GREEN)[LINK]$(COLOR_RESET) $(DEST) -> $(SRC)"
 endif
-	$(Q)echo -e "  $(COLOR_GREEN)[LINK]$(COLOR_RESET) $(DEST) -> $(SRC)"
 
 # -----------------------------------------------------------------------------
 # Internal: Remove a symlink
@@ -614,6 +662,28 @@ _unlink-herdr-app-files:
 	$(Q)for item in $(HERDR_APP_ITEMS); do \
 		$(MAKE) _remove-link DEST="$(HERDR_APP_DIR)/$$item"; \
 	done
+
+# -----------------------------------------------------------------------------
+# Internal: Cursor Herdr usage writer + LaunchAgent (macOS)
+# -----------------------------------------------------------------------------
+_link-cursor-herdr-usage-macos:
+	$(Q)mkdir -p "$(CURSOR_HERDR_USAGE_DIR)" "$(HOME)/Library/LaunchAgents"
+	$(Q)$(MAKE) _create-link \
+		SRC="$(AI_DIR)/cursor/macos/$(CURSOR_HERDR_USAGE_SCRIPT)" \
+		DEST="$(CURSOR_HERDR_USAGE_DIR)/$(CURSOR_HERDR_USAGE_SCRIPT)" \
+		FORCE=$(FORCE)
+	$(Q)$(MAKE) _create-link \
+		SRC="$(AI_DIR)/cursor/macos/$(CURSOR_HERDR_USAGE_LABEL).plist" \
+		DEST="$(CURSOR_HERDR_USAGE_PLIST)" \
+		FORCE=$(FORCE)
+	$(Q)launchctl bootout "gui/$(CURSOR_HERDR_USAGE_UID)/$(CURSOR_HERDR_USAGE_LABEL)" >/dev/null 2>&1 || true
+	$(Q)launchctl bootstrap "gui/$(CURSOR_HERDR_USAGE_UID)" "$(CURSOR_HERDR_USAGE_PLIST)" >/dev/null 2>&1 || true
+	$(Q)"$(CURSOR_HERDR_USAGE_DIR)/$(CURSOR_HERDR_USAGE_SCRIPT)" >/dev/null 2>&1 || true
+
+_unlink-cursor-herdr-usage-macos:
+	$(Q)launchctl bootout "gui/$(CURSOR_HERDR_USAGE_UID)/$(CURSOR_HERDR_USAGE_LABEL)" >/dev/null 2>&1 || true
+	$(Q)$(MAKE) _remove-link DEST="$(CURSOR_HERDR_USAGE_PLIST)"
+	$(Q)$(MAKE) _remove-link DEST="$(CURSOR_HERDR_USAGE_DIR)/$(CURSOR_HERDR_USAGE_SCRIPT)"
 
 # -----------------------------------------------------------------------------
 # Internal: Claude Code file-level links (Windows)

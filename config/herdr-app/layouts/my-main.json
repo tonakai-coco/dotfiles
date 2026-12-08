@@ -420,14 +420,27 @@
           "resizable": false
         },
         {
-          "id": "claude-usage",
-          "type": "block",
+          "id": "usage-strip",
+          "type": "row",
           "size": {
             "px": 22
           },
-          "content": {
-            "mod": "claude-usage"
-          }
+          "children": [
+            {
+              "id": "cursor-usage",
+              "type": "block",
+              "content": {
+                "mod": "cursor-usage"
+              }
+            },
+            {
+              "id": "claude-usage",
+              "type": "block",
+              "content": {
+                "mod": "claude-usage"
+              }
+            }
+          ]
         }
       ],
       "resizable": false
@@ -444,6 +457,6 @@
     16
   ],
   "preview": "mods/sheet-tabs/preview.svg",
-  "title": "Herdr + Claude usage",
+  "title": "Herdr + Cursor / Claude usage",
   "terminal_menu": "menu-plus"
 }
