@@ -7,3 +7,4 @@ __pycache__/
 
 # ローカル専用のAPI検証資材と認証情報
 temp-test/
+.worktrees/
