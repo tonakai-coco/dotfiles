@@ -93,6 +93,12 @@ FISH_SUBDIRS := functions completions conf.d
 # karabiner: Only custom rules are managed (karabiner.json is env-dependent)
 KARABINER_FILES := numpad.json
 
+# Herdr app (all OS): Linked per item into ~/.config/herdr-app
+# Herdr writes its own files there (view.json, shared.json, shipped mods, etc.),
+# so only the personal layout, mods and notes are linked
+HERDR_APP_DIR := $(XDG_CONFIG_HOME)/herdr-app
+HERDR_APP_ITEMS := layouts/my-main.json mods/claude-usage mods/sheet-side-plus mods/menu-plus mods/file-view AGENTS.local.md
+
 # Claude Code (Windows): Linked per-file into ~/.claude
 CLAUDE_DIR := $(HOME)/.claude
 CLAUDE_WINDOWS_FILES := settings.json statusline-command.ps1 keybindings.json
@@ -131,7 +137,8 @@ COLOR_CYAN := \033[36m
         check status clean \
         _ensure-xdg-config _create-link _remove-link \
         _link-fish-files _unlink-fish-files \
-        _link-karabiner-files _unlink-karabiner-files         _link-claude-windows-files _unlink-claude-windows-files \
+        _link-karabiner-files _unlink-karabiner-files \
+        _link-herdr-app-files _unlink-herdr-app-files         _link-claude-windows-files _unlink-claude-windows-files \
         _cleanup-migrated-ai-skill-links
 
 # -----------------------------------------------------------------------------
@@ -281,6 +288,19 @@ ifneq ($(DETECTED_OS),windows)
 		fi; \
 	done
 endif
+	$(ECHO) ""
+	$(ECHO) "$(COLOR_CYAN)[File-level: Herdr app]$(COLOR_RESET)"
+	$(Q)for item in $(HERDR_APP_ITEMS); do \
+		target="$(HERDR_APP_DIR)/$$item"; \
+		if [ -L "$$target" ]; then \
+			link_dest=$$(readlink "$$target"); \
+			echo -e "  $(COLOR_GREEN)[LINK]$(COLOR_RESET) $$target -> $$link_dest"; \
+		elif [ -e "$$target" ]; then \
+			echo -e "  $(COLOR_YELLOW)[FILE]$(COLOR_RESET) $$target (regular file/directory)"; \
+		else \
+			echo -e "  $(COLOR_RED)[NONE]$(COLOR_RESET) $$target (not found)"; \
+		fi; \
+	done
 ifeq ($(DETECTED_OS),windows)
 	$(ECHO) ""
 	$(ECHO) "$(COLOR_CYAN)[File-level: Claude Code]$(COLOR_RESET)"
@@ -338,6 +358,9 @@ link-macos: _ensure-xdg-config
 	$(ECHO) "$(COLOR_CYAN)[File-level: karabiner]$(COLOR_RESET)"
 	$(Q)$(MAKE) _link-karabiner-files FORCE=$(FORCE)
 	$(ECHO) ""
+	$(ECHO) "$(COLOR_CYAN)[File-level: Herdr app]$(COLOR_RESET)"
+	$(Q)$(MAKE) _link-herdr-app-files FORCE=$(FORCE)
+	$(ECHO) ""
 	$(ECHO) "$(COLOR_GREEN)macOS: Done$(COLOR_RESET)"
 	$(Q)$(MAKE) _cleanup-migrated-ai-skill-links
 
@@ -354,6 +377,9 @@ link-linux: _ensure-xdg-config
 			DEST="$(XDG_CONFIG_HOME)/$$config" \
 			FORCE=$(FORCE); \
 	done
+	$(ECHO) ""
+	$(ECHO) "$(COLOR_CYAN)[File-level: Herdr app]$(COLOR_RESET)"
+	$(Q)$(MAKE) _link-herdr-app-files FORCE=$(FORCE)
 	$(ECHO) ""
 	$(ECHO) "$(COLOR_GREEN)Linux: Done$(COLOR_RESET)"
 	$(Q)$(MAKE) _cleanup-migrated-ai-skill-links
@@ -383,6 +409,9 @@ link-windows: _ensure-xdg-config
 	$(ECHO) "$(COLOR_CYAN)[File-level: Claude Code]$(COLOR_RESET)"
 	$(Q)$(MAKE) _link-claude-windows-files FORCE=$(FORCE)
 	$(ECHO) ""
+	$(ECHO) "$(COLOR_CYAN)[File-level: Herdr app]$(COLOR_RESET)"
+	$(Q)$(MAKE) _link-herdr-app-files FORCE=$(FORCE)
+	$(ECHO) ""
 	$(ECHO) "$(COLOR_GREEN)Windows: Done$(COLOR_RESET)"
 	$(Q)$(MAKE) _cleanup-migrated-ai-skill-links
 
@@ -409,6 +438,7 @@ unlink-macos:
 	done
 	$(Q)$(MAKE) _unlink-fish-files
 	$(Q)$(MAKE) _unlink-karabiner-files
+	$(Q)$(MAKE) _unlink-herdr-app-files
 	$(Q)$(MAKE) _cleanup-migrated-ai-skill-links
 	$(ECHO) "$(COLOR_GREEN)macOS: Unlink complete$(COLOR_RESET)"
 
@@ -417,6 +447,7 @@ unlink-linux:
 	$(Q)for config in $(COMMON_CONFIGS) $(LINUX_CONFIGS); do \
 		$(MAKE) _remove-link DEST="$(XDG_CONFIG_HOME)/$$config"; \
 	done
+	$(Q)$(MAKE) _unlink-herdr-app-files
 	$(Q)$(MAKE) _cleanup-migrated-ai-skill-links
 	$(ECHO) "$(COLOR_GREEN)Linux: Unlink complete$(COLOR_RESET)"
 
@@ -427,6 +458,7 @@ unlink-windows:
 	done
 	$(Q)$(MAKE) _remove-link DEST="$(LOCALAPPDATA)/nvim"
 	$(Q)$(MAKE) _unlink-claude-windows-files
+	$(Q)$(MAKE) _unlink-herdr-app-files
 	$(Q)$(MAKE) _cleanup-migrated-ai-skill-links
 	$(ECHO) "$(COLOR_GREEN)Windows: Unlink complete$(COLOR_RESET)"
 
@@ -563,6 +595,24 @@ _unlink-karabiner-files:
 	$(Q)for file in $(KARABINER_FILES); do \
 		dest="$(XDG_CONFIG_HOME)/karabiner/$$file"; \
 		$(MAKE) _remove-link DEST="$$dest"; \
+	done
+
+# -----------------------------------------------------------------------------
+# Internal: Herdr app links (all OS)
+# -----------------------------------------------------------------------------
+# Only personal items are linked; Herdr owns the rest of ~/.config/herdr-app
+_link-herdr-app-files:
+	$(Q)mkdir -p "$(HERDR_APP_DIR)/layouts" "$(HERDR_APP_DIR)/mods"
+	$(Q)for item in $(HERDR_APP_ITEMS); do \
+		$(MAKE) _create-link \
+			SRC="$(CONFIG_DIR)/herdr-app/$$item" \
+			DEST="$(HERDR_APP_DIR)/$$item" \
+			FORCE=$(FORCE); \
+	done
+
+_unlink-herdr-app-files:
+	$(Q)for item in $(HERDR_APP_ITEMS); do \
+		$(MAKE) _remove-link DEST="$(HERDR_APP_DIR)/$$item"; \
 	done
 
 # -----------------------------------------------------------------------------

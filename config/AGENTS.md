@@ -13,6 +13,7 @@
 
 - `nvim/`: LazyVim ベース
 - `wezterm/`: 全 OS 共通の端末設定
+- `herdr-app/`: 全 OS 共通。Herdr app の個人用レイアウト・モッド・`AGENTS.local.md`。`~/.config/herdr-app` には Herdr 自身が書くファイルがあるため、項目ごとにリンクする
 - `fish/`: 主に macOS
 - `tmux/`: macOS / Linux
 - `aerospace/` `karabiner/`: macOS
