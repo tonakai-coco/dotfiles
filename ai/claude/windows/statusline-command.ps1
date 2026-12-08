@@ -21,6 +21,22 @@ if ($cwd) {
     }
 }
 
+# herdr-app の claude-usage モッド向けに使用量を書き出す（失敗しても表示は続ける）
+if ($json.rate_limits) {
+    try {
+        $usageDir = Join-Path ([Environment]::GetFolderPath('UserProfile')) '.claude/herdr-usage'
+        if (-not (Test-Path -LiteralPath $usageDir)) { $null = New-Item -ItemType Directory -Path $usageDir -ErrorAction Stop }
+        $usage = [ordered]@{
+            updated_at  = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+            model       = $model
+            rate_limits = $json.rate_limits
+        }
+        $tmp = Join-Path $usageDir 'usage.json.tmp'
+        Set-Content -LiteralPath $tmp -Value ($usage | ConvertTo-Json -Depth 6 -Compress) -Encoding UTF8 -ErrorAction Stop
+        Move-Item -LiteralPath $tmp -Destination (Join-Path $usageDir 'usage.json') -Force -ErrorAction Stop
+    } catch {}
+}
+
 $parts = @()
 
 if ($model) { $parts += $model }
