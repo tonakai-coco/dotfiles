@@ -97,7 +97,7 @@ KARABINER_FILES := numpad.json
 # Herdr writes its own files there (view.json, shared.json, shipped mods, etc.),
 # so only the personal layout, mods and notes are linked
 HERDR_APP_DIR := $(XDG_CONFIG_HOME)/herdr-app
-HERDR_APP_ITEMS := layouts/my-main.json mods/claude-usage mods/sheet-side-plus AGENTS.local.md
+HERDR_APP_ITEMS := layouts/my-main.json mods/claude-usage mods/sheet-side-plus mods/menu-plus mods/file-view AGENTS.local.md
 
 # Claude Code (Windows): Linked per-file into ~/.claude
 CLAUDE_DIR := $(HOME)/.claude

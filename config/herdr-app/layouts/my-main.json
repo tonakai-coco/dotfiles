@@ -444,5 +444,6 @@
     16
   ],
   "preview": "mods/sheet-tabs/preview.svg",
-  "title": "Herdr + Claude usage"
+  "title": "Herdr + Claude usage",
+  "terminal_menu": "menu-plus"
 }
