@@ -19,8 +19,12 @@
 - These personal items are symlinks into the dotfiles repo
   (`C:\PROJ\dotfiles\config\herdr-app`, linked by `make link`). Edit them
   there or through the links; don't replace the links with regular files.
-- Data source: `~/.claude/herdr-usage/usage.json`, written by the Claude Code
-  status line script (`~/.claude/statusline-command.ps1`, a symlink to
-  `C:\PROJ\dotfiles\ai\claude\windows\statusline-command.ps1`) from the
-  `rate_limits` field of its input. It updates only while a Claude Code session
-  is running; the strip dims when the data is older than 6 hours.
+- Data source: `~/.claude/herdr-usage/usage.json`, written when the Claude Code
+  status line input has `rate_limits`. The file updates only while a session is
+  running. The strip dims when the data is older than 6 hours.
+  Windows: `~/.claude/statusline-command.ps1` (make-linked from
+  `ai/claude/windows/statusline-command.ps1`).
+  macOS / Linux: `~/.claude/statusline-command.sh` (from
+  `ai/claude/statusline-command.sh`; copy or link into place).
+  Shape: `updated_at` (UTC unix seconds), `model` (`model.display_name`),
+  `rate_limits` (input object as-is).

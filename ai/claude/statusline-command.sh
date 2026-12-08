@@ -55,4 +55,20 @@ if [ -n "$seven_day_pct" ]; then
   parts="$parts  7d:${seven_fmt}%"
 fi
 
+# Herdr claude-usage reads usage.json. Keep write errors off the status line.
+write_herdr_usage() {
+  [ -n "$HOME" ] || return 0
+  usage_dir="$HOME/.claude/herdr-usage"
+  mkdir -p "$usage_dir" 2>/dev/null || return 0
+  usage_tmp=$(mktemp "$usage_dir/usage.json.XXXXXX" 2>/dev/null) || return 0
+  if printf '%s' "$input" | jq -c \
+    'select(.rate_limits != null) | {updated_at: (now | floor), model: .model.display_name, rate_limits: .rate_limits}' \
+    >"$usage_tmp" 2>/dev/null && [ -s "$usage_tmp" ] \
+    && mv -f "$usage_tmp" "$usage_dir/usage.json" 2>/dev/null; then
+    return 0
+  fi
+  rm -f "$usage_tmp"
+}
+
+write_herdr_usage
 printf "%s" "$parts"
