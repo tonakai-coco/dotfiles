@@ -421,34 +421,13 @@
         },
         {
           "id": "usage-strip",
-          "type": "row",
+          "type": "block",
           "size": {
             "px": 22
           },
-          "children": [
-            {
-              "id": "usage-spacer",
-              "type": "row",
-              "children": [],
-              "size": {
-                "fr": 1
-              }
-            },
-            {
-              "id": "cursor-usage",
-              "type": "block",
-              "content": {
-                "mod": "cursor-usage"
-              }
-            },
-            {
-              "id": "claude-usage",
-              "type": "block",
-              "content": {
-                "mod": "claude-usage"
-              }
-            }
-          ]
+          "content": {
+            "mod": "claude-usage"
+          }
         }
       ],
       "resizable": false

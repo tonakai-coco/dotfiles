@@ -2,8 +2,9 @@ import { View, div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { readTextFile, watchFolder, home, theme, checking, window } from "herdr";
 
-// Claude Code のステータスラインが書き出す使用量（5時間 / 7日のレート制限）を表示する
-const dirOf = () => `${home()}/.claude/herdr-usage`;
+// Right-bottom strip: Cursor Auto/API (macOS writer) + Claude Code 5h/7d
+const claudeDir = () => `${home()}/.claude/herdr-usage`;
+const cursorDir = () => `${home()}/.cursor/herdr-usage`;
 
 function toMs(v) {
   if (v == null) return null;
@@ -22,31 +23,52 @@ function untilText(ms) {
   return `${m}m`;
 }
 
+function isStale(updatedAt) {
+  return !!updatedAt && Date.now() - toMs(updatedAt) > 6 * 3600 * 1000;
+}
+
 export default class ClaudeUsage extends View {
   init(_props, cx) {
-    this.data = null;
+    this.claude = null;
+    this.cursor = null;
     this.load(cx);
     if (checking()) return;
     cx.spawn(async (cx) => {
       for (;;) {
-        try { await watchFolder(dirOf()); } catch { return; }
-        await this.read();
+        try { await watchFolder(claudeDir()); } catch { return; }
+        await this.readClaude();
         cx.notify();
       }
     });
-    // 残り時間の表示更新と、フォルダ監視が使えないときの保険
+    cx.spawn(async (cx) => {
+      for (;;) {
+        try { await watchFolder(cursorDir()); } catch { return; }
+        await this.readCursor();
+        cx.notify();
+      }
+    });
     cx.timer.every(60000, (cx) => { if (window()?.visible !== false) this.load(cx); });
   }
 
-  async read() {
+  async readClaude() {
     try {
-      const text = await readTextFile(`${dirOf()}/usage.json`);
-      this.data = text ? JSON.parse(text.replace(/^﻿/, "")) : null;
-    } catch { /* 書き込み途中などは前の値を残す */ }
+      const text = await readTextFile(`${claudeDir()}/usage.json`);
+      this.claude = text ? JSON.parse(text.replace(/^﻿/, "")) : null;
+    } catch { /* keep previous */ }
+  }
+
+  async readCursor() {
+    try {
+      const text = await readTextFile(`${cursorDir()}/usage.json`);
+      this.cursor = text ? JSON.parse(text.replace(/^﻿/, "")) : null;
+    } catch { /* keep previous */ }
   }
 
   load(cx) {
-    cx.spawn(async (cx) => { await this.read(); cx.notify(); });
+    cx.spawn(async (cx) => {
+      await Promise.all([this.readClaude(), this.readCursor()]);
+      cx.notify();
+    });
   }
 
   meter(t, label, lim) {
@@ -62,16 +84,30 @@ export default class ClaudeUsage extends View {
       .when(!!resets, (el) => el.child(div().text_color(t.dim).child(`↻${resets}`)));
   }
 
+  group(t, title, meters, resetsAt, stale) {
+    const parts = meters.filter(Boolean);
+    const resets = untilText(toMs(resetsAt));
+    return h_flex().gap(14).items_center()
+      .when(!!stale, (el) => el.opacity(0.55))
+      .child(div().text_color(t.muted).child(title))
+      .when(parts.length === 0, (el) => el.child(div().text_color(t.dim).child("—")))
+      .children(parts)
+      .when(!!resets && parts.length > 0, (el) => el.child(div().text_color(t.dim).child(`↻${resets}`)));
+  }
+
   render() {
     const t = theme();
-    const rl = this.data?.rate_limits;
-    const parts = rl ? [this.meter(t, "5h", rl.five_hour), this.meter(t, "7d", rl.seven_day)].filter(Boolean) : [];
-    const stale = this.data?.updated_at && Date.now() - toMs(this.data.updated_at) > 6 * 3600 * 1000;
-    return h_flex().id("root").size_full().justify_end().items_center().gap(14).px(12)
+    const rl = this.claude?.rate_limits;
+    const claudeMeters = rl
+      ? [this.meter(t, "5h", rl.five_hour), this.meter(t, "7d", rl.seven_day)]
+      : [];
+    const cursorMeters = [
+      this.meter(t, "Auto", this.cursor?.auto),
+      this.meter(t, "API", this.cursor?.api),
+    ];
+    return h_flex().id("root").size_full().justify_end().items_center().gap(18).px(12)
       .text_size(11)
-      .when(!!stale, (el) => el.opacity(0.55))
-      .child(div().text_color(t.muted).child("Claude"))
-      .when(parts.length === 0, (el) => el.child(div().text_color(t.dim).child("—")))
-      .children(parts);
+      .child(this.group(t, "Cursor", cursorMeters, this.cursor?.resets_at, isStale(this.cursor?.updated_at)))
+      .child(this.group(t, "Claude", claudeMeters, null, isStale(this.claude?.updated_at)));
   }
 }

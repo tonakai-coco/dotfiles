@@ -1,9 +1,8 @@
 # Local setup notes
 
 - Layout `my-main` is a clone of shipped `main`. The 8px `work-bottom` row was
-  replaced by a 22px `usage-strip` row: a flex spacer, then `mods/cursor-usage`
-  and `mods/claude-usage` packed to the bottom right (Cursor Auto / API beside
-  Claude Code 5h / 7d).
+  replaced by a 22px `usage-strip` block (`mods/claude-usage`) that right-aligns
+  Cursor Auto / API beside Claude Code 5h / 7d in one strip.
 - The sidebar uses `mods/sheet-side-plus`, a clone of shipped `sheet-side`
   (all four sidebar blocks in `my-main` point to it). Its `spaces.js` lists each
   space's agents one per line under the space row (status mark, program icon,
