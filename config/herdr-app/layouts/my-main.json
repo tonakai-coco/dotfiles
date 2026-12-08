@@ -427,6 +427,14 @@
           },
           "children": [
             {
+              "id": "usage-spacer",
+              "type": "row",
+              "children": [],
+              "size": {
+                "fr": 1
+              }
+            },
+            {
               "id": "cursor-usage",
               "type": "block",
               "content": {

@@ -1,8 +1,9 @@
 # Local setup notes
 
 - Layout `my-main` is a clone of shipped `main`. The 8px `work-bottom` row was
-  replaced by a 22px `usage-strip` row: left `mods/cursor-usage` (Cursor Auto /
-  API plan %), right `mods/claude-usage` (Claude Code 5h / 7d rate limits).
+  replaced by a 22px `usage-strip` row: a flex spacer, then `mods/cursor-usage`
+  and `mods/claude-usage` packed to the bottom right (Cursor Auto / API beside
+  Claude Code 5h / 7d).
 - The sidebar uses `mods/sheet-side-plus`, a clone of shipped `sheet-side`
   (all four sidebar blocks in `my-main` point to it). Its `spaces.js` lists each
   space's agents one per line under the space row (status mark, program icon,

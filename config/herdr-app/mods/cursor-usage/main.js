@@ -66,7 +66,7 @@ export default class CursorUsage extends View {
       : [];
     const resets = untilText(toMs(this.data?.resets_at));
     const stale = this.data?.updated_at && Date.now() - toMs(this.data.updated_at) > 6 * 3600 * 1000;
-    return h_flex().id("root").size_full().justify_start().items_center().gap(14).px(12)
+    return h_flex().id("root").size_full().justify_end().items_center().gap(14).pl(12).pr(8)
       .text_size(11)
       .when(!!stale, (el) => el.opacity(0.55))
       .child(div().text_color(t.muted).child("Cursor"))
