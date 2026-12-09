@@ -15,6 +15,10 @@ ai/
 │       ├── keybindings.json         # Claude Code キーバインド（Windows）
 │       ├── settings.json            # Claude Code ユーザー設定（Windows）
 │       └── statusline-command.ps1   # ステータスライン表示スクリプト（Windows / pwsh）
+├── cursor/
+│   └── macos/
+│       ├── write-herdr-usage.sh                 # Herdr 向け Cursor 使用量の書き出し
+│       └── com.tonakai.herdr-cursor-usage.plist # 5 分間隔の LaunchAgent
 ├── codex/
 │   ├── hooks.json                   # Codex CLI の通知フック（macOS / Linux）
 │   └── windows/
@@ -34,12 +38,14 @@ ai/
 | `ai/claude/windows/keybindings.json`       | `~/.claude/keybindings.json`       | Windows       |
 | `ai/claude/windows/settings.json`          | `~/.claude/settings.json`          | Windows       |
 | `ai/claude/windows/statusline-command.ps1` | `~/.claude/statusline-command.ps1` | Windows       |
+| `ai/cursor/macos/write-herdr-usage.sh`     | `~/.cursor/herdr-usage/write-herdr-usage.sh` | macOS |
+| `ai/cursor/macos/com.tonakai.herdr-cursor-usage.plist` | `~/Library/LaunchAgents/com.tonakai.herdr-cursor-usage.plist` | macOS |
 | `ai/codex/hooks.json`                      | `~/.codex/hooks.json`              | macOS / Linux |
 | `ai/codex/windows/hooks.json`              | `~/.codex/hooks.json`              | Windows       |
 | `ai/copilot/agents/`                       | `~/.copilot/agents/`               | Windows       |
 | `ai/copilot/hooks/notify.json`             | `~/.copilot/hooks/notify.json`     | Windows       |
 
-Windows の Claude Code 設定（`ai/claude/windows/` の3ファイル）は `make link` で `~/.claude/` へシンボリックリンクします。既存の通常ファイルを置き換えるときは `make link FORCE=1` を使います。それ以外の非スキル設定・フックは手動でコピーします。スキルについてはMakefileからリンクせず、`*/ai-plugins` のplugin内スキルを必要なプロジェクトへ手動でコピーします。
+Windows の Claude Code 設定（`ai/claude/windows/` の3ファイル）と、macOS の Cursor Herdr 使用量 writer / LaunchAgent は `make link` でシンボリックリンクします。既存の通常ファイルを置き換えるときは `make link FORCE=1` を使います。それ以外の非スキル設定・フックは手動でコピーします。スキルについてはMakefileからリンクせず、`*/ai-plugins` のplugin内スキルを必要なプロジェクトへ手動でコピーします。
 
 ## 除外ファイル
 

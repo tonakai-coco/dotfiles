@@ -420,7 +420,7 @@
           "resizable": false
         },
         {
-          "id": "claude-usage",
+          "id": "usage-strip",
           "type": "block",
           "size": {
             "px": 22
@@ -444,6 +444,6 @@
     16
   ],
   "preview": "mods/sheet-tabs/preview.svg",
-  "title": "Herdr + Claude usage",
+  "title": "Herdr + Cursor / Claude usage",
   "terminal_menu": "menu-plus"
 }
