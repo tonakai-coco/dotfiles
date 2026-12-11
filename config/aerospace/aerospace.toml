@@ -257,6 +257,10 @@ if.app-id = 'com.amical.desktop'
 run = 'layout floating'
 
 [[on-window-detected]]
+if.app-id = 'com.bambulab.bambu-studio'
+run = 'move-node-to-workspace B'
+
+[[on-window-detected]]
 if.app-id = 'com.anthropic.claudefordesktop'
 run = 'move-node-to-workspace C'
 
