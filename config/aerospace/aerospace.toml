@@ -289,6 +289,10 @@ if.app-id = 'com.github.wez.wezterm'
 run = 'move-node-to-workspace T'
 
 [[on-window-detected]]
+if.app-id = 'dev.herdr.app'
+run = 'move-node-to-workspace T'
+
+[[on-window-detected]]
 if.app-id = 'com.vivaldi.Vivaldi'
 run = 'move-node-to-workspace V'
 
